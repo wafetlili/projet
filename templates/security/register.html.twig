@@ -1,0 +1,434 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block stylesheets %}
+    {# Styles pour l'uniformité visuelle et les éléments interactifs #}
+    <style>
+        /* Styles pour les messages Flash */
+        .flash-message {
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            opacity: 0.95;
+            transition: opacity 0.3s ease-in-out;
+            color: #fff;
+        }
+        .flash-error { background-color: #f44336; }
+        .flash-success { background-color: #4CAF50; }
+
+        /* Styles pour l'animation du label flottant */
+        .input-wrapper input:not(:placeholder-shown) + label,
+        .input-wrapper input:focus + label {
+            top: -10px;
+            left: 5px;
+            font-size: 0.75em;
+            padding: 2px 5px;
+            /* Rend le fond du label plus clair pour le contraste */
+            background: rgba(255,255,255,0.4);
+            border-radius: 5px;
+            transform: translateY(0);
+        }
+
+        /* Styles pour les messages d'erreur de validation en temps réel */
+        .error-message {
+            display: block;
+            color: #ffccbc;
+            font-size: 0.8em;
+            margin-top: 4px;
+        }
+
+        /* Style pour désactiver le bouton (La désactivation est laissée pour la validation front-end) */
+        .register-btn:disabled {
+            background: #bdbdbd !important;
+            color: #757575 !important;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Styles pour la Modale d'Alerte */
+        .custom-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .custom-modal-content {
+            background: linear-gradient(135deg, #4fc3f7, #f48fb1); /* Rose et bleu ciel */
+            padding: 60px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            color: #fff;
+            max-width: 80%;
+            transform: scale(0.9);
+            opacity: 0;
+            transition: all 0.3s ease-in-out;
+        }
+        .custom-modal-content.show {
+            transform: scale(1);
+            opacity: 1;
+        }
+        .modal-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+            display: block;
+        }
+        .modal-button {
+            background: #fff;
+            color: #4fc3f7;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .modal-button:hover {
+            background: #e0f7fa;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    {# --- NOUVELLE BARRE DE NAVIGATION --- #}
+    <nav style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        /* Nouvelle couleur de rose vif basée sur l'image fournie */
+        background-color: #E84D7B;
+        padding: 10px 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        z-index: 10;
+        display: flex;
+        justify-content: flex-start; /* Aligner les éléments à gauche */
+        align-items: center;
+        height: 60px;
+    ">
+        <a href="{{ path('app_index') }}" style="
+            /* Marge auto pour pousser à droite et 20px pour décoller du bord */
+            margin-left: auto;
+            margin-right: 60px;
+            padding: 8px 15px;
+            background-color: #4fc3f7; /* Bleu clair pour le bouton Home */
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.1s;
+        "
+           onmouseover="this.style.backgroundColor='#81d4fa'; this.style.transform='scale(1.05)';"
+           onmouseout="this.style.backgroundColor='#4fc3f7'; this.style.transform='scale(1)';">
+            Home
+        </a>
+    </nav>
+    {# --- FIN BARRE DE NAVIGATION --- #}
+
+    <div class="register-container" style="
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Arrière-plan stylisé */
+            background: url('{{ asset('img/image3.jpg') }}') no-repeat center center/cover;
+            position: relative;
+            /* AJOUT : Marge en haut pour compenser la barre de navigation fixe de 60px */
+            padding-top: 60px;
+            ">
+
+        <!-- Overlay sombre -->
+        <div style="position:absolute; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.6);"></div>
+
+        <div class="register-card" style="
+        position: relative;
+        background: linear-gradient(135deg, #4fc3f7, #f48fb1);
+        border-radius: 25px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        padding: 50px 35px;
+        /* CADRE PLUS GRAND: Passé de 380px à 450px */
+        width: 450px;
+        max-width: 90%;
+        z-index: 1;
+        transition: all 0.4s ease;
+    "
+             onmouseover="this.style.transform='scale(1.03)'; this.style.boxShadow='0 25px 50px rgba(0,0,0,0.5)';"
+             onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 15px 40px rgba(0,0,0,0.4)';">
+
+            <div class="register-header" style="text-align: center; margin-bottom: 30px;">
+                <h2 style="color: #fff; font-weight:bold;">Créer un compte</h2>
+                <p style="color: #e0f7fa;">Inscrivez-vous pour accéder à votre compte</p>
+            </div>
+
+            {# Affichage des messages Flash du contrôleur #}
+            {% for message in app.flashes('success') %}
+                <div class="flash-message flash-success">{{ message }}</div>
+            {% endfor %}
+            {% for message in app.flashes('error') %}
+                <div class="flash-message flash-error">{{ message }}</div>
+            {% endfor %}
+
+            <form method="post" id="registerForm" class="register-form" novalidate>
+
+                {# Champ Email #}
+                <div class="form-group">
+                    <div class="input-wrapper" style="position:relative; margin-bottom: 25px;">
+                        <input type="email" name="email" id="email" required autofocus placeholder=" "
+                               value="{{ app.request.get('email') }}"
+                               style="
+                                    width:100%; padding: 12px; border:2px solid #fff; border-radius:12px;
+                                    outline:none; transition: 0.3s; background: rgba(255,255,255,0.2); color: #fff;
+                               "
+                               onfocus="this.style.boxShadow='0 0 12px rgba(255, 255, 255, 0.8)'; background: rgba(255,255,255,0.4);"
+                               onblur="this.style.boxShadow='none'; background: rgba(255,255,255,0.2);">
+                        <label for="email" style="
+                            position:absolute; top:50%; left:12px; transform:translateY(-50%);
+                            color:#fff; transition: 0.3s; pointer-events:none;
+                        ">Email *</label>
+                        <small id="emailFeedback" class="error-message"></small>
+                    </div>
+                </div>
+
+                {# Champ Username #}
+                <div class="form-group">
+                    <div class="input-wrapper" style="position:relative; margin-bottom: 25px;">
+                        <input type="text" name="username" id="username" required placeholder=" "
+                               value="{{ app.request.get('username') }}"
+                               style="
+                                    width:100%; padding: 12px; border:2px solid #fff; border-radius:12px;
+                                    outline:none; transition: 0.3s; background: rgba(255,255,255,0.2); color: #fff;
+                               "
+                               onfocus="this.style.boxShadow='0 0 12px rgba(255, 255, 255, 0.8)'; background: rgba(255,255,255,0.4);"
+                               onblur="this.style.boxShadow='none'; background: rgba(255,255,255,0.2);">
+                        <label for="username" style="
+                            position:absolute; top:50%; left:12px; transform:translateY(-50%);
+                            color:#fff; transition: 0.3s; pointer-events:none;
+                        ">Nom d'utilisateur *</label>
+                        <small id="usernameFeedback" class="error-message"></small>
+                    </div>
+                </div>
+
+                {# Champ Mot de passe #}
+                <div class="form-group">
+                    <div class="input-wrapper password-wrapper" style="position:relative; margin-bottom: 25px;">
+                        <input type="password" name="password" id="password" required placeholder=" "
+                               style="
+                                    width:100%; padding: 12px; border:2px solid #fff; border-radius:12px;
+                                    outline:none; transition: 0.3s; background: rgba(255,255,255,0.2); color: #fff;
+                               "
+                               onfocus="this.style.boxShadow='0 0 12px rgba(255, 255, 255, 0.8)'; background: rgba(255,255,255,0.4);"
+                               onblur="this.style.boxShadow='none'; background: rgba(255,255,255,0.2);">
+                        <label for="password" style="
+                            position:absolute; top:50%; left:12px; transform:translateY(-50%);
+                            color:#fff; transition: 0.3s; pointer-events:none;
+                        ">Mot de passe *</label>
+                        <small id="passwordFeedback" class="error-message">Minimum 8 caractères, 1 Maj, 1 Min, 1 Chiffre, 1 Spécial.</small>
+                    </div>
+                </div>
+
+                {# Champ Confirmer Mot de passe (Recommandé pour l'UX) #}
+                <div class="form-group">
+                    <div class="input-wrapper password-wrapper" style="position:relative; margin-bottom: 25px;">
+                        <input type="password" name="confirm_password" id="confirm_password" required placeholder=" "
+                               style="
+                                    width:100%; padding: 12px; border:2px solid #fff; border-radius:12px;
+                                    outline:none; transition: 0.3s; background: rgba(255,255,255,0.2); color: #fff;
+                               "
+                               onfocus="this.style.boxShadow='0 0 12px rgba(255, 255, 255, 0.8)'; background: rgba(255,255,255,0.4);"
+                               onblur="this.style.boxShadow='none'; background: rgba(255,255,255,0.2);">
+                        <label for="confirm_password" style="
+                            position:absolute; top:50%; left:12px; transform:translateY(-50%);
+                            color:#fff; transition: 0.3s; pointer-events:none;
+                        ">Confirmer Mot de passe *</label>
+                        <small id="confirmPasswordFeedback" class="error-message"></small>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn" class="register-btn" style="
+                width: 100%;
+                padding: 14px;
+                /* Couleurs du bouton: bleu clair et rose */
+                background: #fff;
+                color: #4fc3f7;
+                border:none;
+                border-radius:12px;
+                font-weight:bold;
+                cursor:pointer;
+                transition: 0.3s;
+                margin-top: 10px;
+            "
+                        onmouseover="this.style.background='linear-gradient(90deg, #f48fb1, #4fc3f7)'; this.style.color='#fff';"
+                        onmouseout="this.style.background='#fff'; this.style.color='#4fc3f7';">
+                    S'inscrire
+                </button>
+            </form>
+
+            <div class="signup-link" style="text-align:center; margin-top:25px;">
+                <p style="color:#fff;">Déjà un compte?
+                    <a href="{{ path('app_login') }}" style="color:#fff; font-weight:bold; text-decoration:none;"
+                       onmouseover="this.style.opacity=0.8;" onmouseout="this.style.opacity=1;">Se connecter</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE D'ALERTE PERSONNALISÉE (Simule l'alerte de succès) -->
+    <div id="successModalOverlay" class="custom-modal-overlay">
+        <div id="successModalContent" class="custom-modal-content">
+            <span class="modal-icon">&#10003;</span>
+            <h3 style="margin-bottom: 10px; font-weight: bold;">Inscription Réussie !</h3>
+            <p>Votre compte a été créé avec succès. Vous pouvez maintenant vous connecter.</p>
+            <button id="modalCloseBtn" class="modal-button">Se connecter</button>
+        </div>
+    </div>
+
+{% endblock %}
+{% block javascripts %}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const emailInput = document.getElementById('email');
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirm_password');
+            const submitBtn = document.getElementById('submitBtn');
+            const registerForm = document.getElementById('registerForm');
+
+            const emailFeedback = document.getElementById('emailFeedback');
+            const usernameFeedback = document.getElementById('usernameFeedback');
+            const passwordFeedback = document.getElementById('passwordFeedback');
+            const confirmPasswordFeedback = document.getElementById('confirmPasswordFeedback');
+
+            // Éléments de la modale
+            const modalOverlay = document.getElementById('successModalOverlay');
+            const modalContent = document.getElementById('successModalContent');
+            const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+            // Assure que les placeholders sont vides pour que les labels flottants fonctionnent
+            emailInput.placeholder = ' ';
+            usernameInput.placeholder = ' ';
+            passwordInput.placeholder = ' ';
+            confirmPasswordInput.placeholder = ' ';
+
+            // Fonction de validation globale
+            const checkFormValidity = () => {
+                const hasFeedbackError = emailFeedback.textContent || usernameFeedback.textContent || passwordFeedback.textContent || confirmPasswordFeedback.textContent;
+                const hasEmptyField = !emailInput.value || !usernameInput.value || !passwordInput.value || !confirmPasswordInput.value;
+
+                // Désactiver le bouton si une erreur de feedback est présente OU si un champ est vide
+                submitBtn.disabled = hasFeedbackError || hasEmptyField;
+            };
+
+            // 1. Validation de l'Email (Unicité via AJAX)
+            emailInput.addEventListener('input', () => {
+                if (emailInput.value.length < 5) {
+                    emailFeedback.textContent = 'Adresse email trop courte.';
+                    return checkFormValidity();
+                }
+
+                // Appel AJAX pour l'unicité
+                // NOTE: L'URL 'app_check_email' est laissée comme un placeholder car elle n'est pas définie dans l'environnement actuel.
+                // fetch('{{ path("app_check_email") }}?email=' + emailInput.value)
+                //     .then(res => res.json())
+                //     .then(data => {
+                //         emailFeedback.textContent = data.exists ? 'Email déjà utilisé.' : '';
+                //         checkFormValidity();
+                //     })
+                //     .catch(() => {
+                //         emailFeedback.textContent = 'Erreur de vérification email.';
+                //         checkFormValidity();
+                //     });
+
+                // Validation temporaire simple en attendant l'implémentation du contrôleur
+                const isValidFormat = /\S+@\S+\.\S+/.test(emailInput.value);
+                emailFeedback.textContent = isValidFormat ? '' : 'Format d\'email invalide.';
+                checkFormValidity();
+            });
+
+            // 2. Validation du Nom d'utilisateur (Unicité via AJAX)
+            usernameInput.addEventListener('input', () => {
+                if (usernameInput.value.length < 3) {
+                    usernameFeedback.textContent = 'Nom d\'utilisateur trop court.';
+                    return checkFormValidity();
+                }
+
+                // Appel AJAX pour l'unicité
+                // NOTE: L'URL 'app_check_username' est laissée comme un placeholder car elle n'est pas définie dans l'environnement actuel.
+                // fetch('{{ path("app_check_username") }}?username=' + usernameInput.value)
+                //     .then(res => res.json())
+                //     .then(data => {
+                //         usernameFeedback.textContent = data.exists ? 'Nom d’utilisateur déjà utilisé.' : '';
+                //         checkFormValidity();
+                //     })
+                //     .catch(() => {
+                //         usernameFeedback.textContent = 'Erreur de vérification nom d\'utilisateur.';
+                //         checkFormValidity();
+                //     });
+
+                // Validation temporaire simple en attendant l'implémentation du contrôleur
+                usernameFeedback.textContent = ''; // Supprime l'erreur de longueur
+                checkFormValidity();
+            });
+
+            // 3. Validation de la complexité du Mot de passe
+            const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W]).{8,}$/;
+            const checkPassword = () => {
+                const isValid = passwordRegex.test(passwordInput.value);
+                passwordFeedback.textContent = isValid
+                    ? ''
+                    : 'Minimum 8 caractères, 1 Maj, 1 Min, 1 Chiffre, 1 Spécial.';
+                checkFormValidity();
+                // Vérifier la confirmation après la vérification de la complexité
+                checkConfirmPassword();
+            }
+            passwordInput.addEventListener('input', checkPassword);
+
+            // 4. Validation de la confirmation du Mot de passe
+            const checkConfirmPassword = () => {
+                const passwordsMatch = passwordInput.value === confirmPasswordInput.value;
+                confirmPasswordFeedback.textContent = (confirmPasswordInput.value.length > 0 && !passwordsMatch)
+                    ? 'Les mots de passe ne correspondent pas.'
+                    : '';
+                checkFormValidity();
+            }
+            confirmPasswordInput.addEventListener('input', checkConfirmPassword);
+
+            // GESTION DE LA MODALE APRES LA SOUMISSION DU FORMULAIRE
+            registerForm.addEventListener('submit', (e) => {
+                // Si le bouton n'est PAS désactivé, cela signifie que toutes les validations front-end sont OK.
+                if (submitBtn.disabled) {
+                    e.preventDefault(); // Empêche la soumission si le front-end a trouvé des erreurs
+                }
+            });
+
+            // Gestion de la fermeture de la modale (et redirection simulée vers la connexion)
+            modalCloseBtn.addEventListener('click', () => {
+                // Redirige l'utilisateur vers la page de connexion
+                // NOTE: path('app_login') doit être défini dans votre contrôleur Symfony
+                window.location.href = '{{ path('app_login') }}';
+            });
+
+            // Initialiser la vérification pour désactiver le bouton au chargement si nécessaire
+            document.getElementById('registerForm').addEventListener('input', checkFormValidity);
+            checkFormValidity(); // Désactive au démarrage si les champs sont vides
+
+            // Masquer les messages flash après 5 secondes (optionnel)
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach(msg => {
+                setTimeout(() => {
+                    msg.style.opacity = '0';
+                    setTimeout(() => msg.remove(), 300); // Supprime après la transition
+                }, 5000);
+            });
+        });
+    </script>
+{% endblock %}

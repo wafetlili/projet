@@ -1,0 +1,47 @@
+security:
+  # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
+  password_hashers:
+    App\Entity\User:
+      algorithm: auto
+
+  # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
+  providers:
+    app_user_provider:
+      entity:
+        class: App\Entity\User
+        property: email
+
+  firewalls:
+    dev:
+      pattern: ^/(_(profiler|wdt)|css|images|js)/
+      security: false
+
+    main:
+      lazy: true
+      provider: app_user_provider
+      custom_authenticator: App\Security\ConnexionAuthenticator
+      logout:
+        path: app_logout
+        # where to redirect after logout
+        # target: app_home
+
+      remember_me:
+        secret: '%kernel.secret%'
+        lifetime: 604800
+        path: /
+        # always_remember_me: true # Décommenter si toujours actif
+
+  access_control:
+  # Exemples :
+  # - { path: ^/admin, roles: ROLE_ADMIN }
+  # - { path: ^/profile, roles: ROLE_USER }
+
+# Paramètres spécifiques pour le environnement de test
+when@test:
+  security:
+    password_hashers:
+      App\Entity\User:
+        algorithm: auto
+        cost: 4       # bcrypt
+        time_cost: 3  # argon2i
+        memory_cost: 10

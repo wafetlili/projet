@@ -1,0 +1,276 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Login{% endblock %}
+
+{% block stylesheets %}
+    {# Styles de base pour les icônes et les labels flottants #}
+    <style>
+        .eye-icon::before {
+            content: "👁️";
+            font-size: 1.2em;
+            display: inline-block;
+        }
+        .eye-icon.hidden::before {
+            content: "🔒";
+        }
+
+        /* Styles pour l'animation du label (flottant) */
+        .input-wrapper input:not(:placeholder-shown) + label,
+        .input-wrapper input:focus + label {
+            top: -10px;
+            left: 5px;
+            font-size: 0.75em;
+            padding: 2px 5px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            transform: translateY(0);
+        }
+
+        /* Styles pour les messages flash pour être visible sur le dégradé */
+        .flash-message {
+            padding: 0.75rem 1.25rem;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
+            border-radius: 0.35rem;
+            font-weight: 600;
+            color: #000; /* Texte noir sur fond clair */
+        }
+        .flash-success {
+            background-color: #D1E7DD;
+            border-color: #BADBCA;
+        }
+        .flash-error {
+            background-color: #F8D7DA;
+            border-color: #F5C2C7;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    {# --- NOUVELLE BARRE DE NAVIGATION --- #}
+    <nav style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        /* Couleur de rose vif */
+        background-color: #E84D7B;
+        padding: 10px 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        z-index: 10;
+        display: flex;
+        /* Aligner les éléments à gauche et laisser la marge automatique pousser le bouton à droite */
+        justify-content: flex-start;
+        align-items: center;
+        height: 60px; /* Définir une hauteur fixe pour la barre de nav */
+    ">
+        <a href="{{ path('app_index') }}" style="
+            /* Ajout d'une marge à gauche automatique pour pousser le bouton à droite */
+            margin-left: auto;
+            /* Ajout d'une marge droite pour le décaler du bord */
+            margin-right: 60px;
+            padding: 8px 15px;
+            background-color: #4fc3f7; /* Bleu clair pour le bouton Home */
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.1s;
+        "
+           onmouseover="this.style.backgroundColor='#81d4fa'; this.style.transform='scale(1.05)';"
+           onmouseout="this.style.backgroundColor='#4fc3f7'; this.style.transform='scale(1)';">
+            Home
+        </a>
+    </nav>
+    {# --- FIN BARRE DE NAVIGATION --- #}
+
+    <div class="login-container" style="
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* 💡 ATTENTION : REMPLACER 'pinterest_background.jpg' PAR VOTRE NOM DE FICHIER RÉEL */
+            background: url('{{ asset('img/image3.jpg') }}') no-repeat center center/cover;
+            position: relative;
+            /* Ajout d'une marge en haut pour compenser la barre de navigation fixe de 60px */
+            padding-top: 60px;
+            ">
+
+        <div style="position:absolute; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.6);"></div>
+
+        {# Affichage des messages flash (pour Symfony Security et autres messages) - Position ajustée #}
+        {% if error %}
+            <div class="flash-message flash-error" style="position: absolute; top: 80px; width: 380px; max-width: 90%; z-index: 2;">
+                {{ error.messageKey|trans(error.messageData, 'security') }}
+            </div>
+        {% endif %}
+
+        {% for message in app.flashes('success') %}
+            <div class="flash-message flash-success" style="position: absolute; top: 80px; width: 380px; max-width: 90%; z-index: 2;">{{ message }}</div>
+        {% endfor %}
+
+
+        <div class="login-card" style="
+        position: relative;
+        background: linear-gradient(135deg, #f48fb1, #4fc3f7);
+        border-radius: 25px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        padding: 50px 35px;
+        width: 380px;
+        max-width: 90%;
+        z-index: 1;
+        transition: all 0.4s ease;
+    "
+             onmouseover="this.style.transform='scale(1.03)'; this.style.boxShadow='0 25px 50px rgba(0,0,0,0.5)';"
+             onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 15px 40px rgba(0,0,0,0.4)';">
+
+            <div class="login-header" style="text-align: center; margin-bottom: 30px;">
+                <h2 style="color: #fff; font-weight:bold;">Welcome Back</h2>
+                <p style="color: #e0f7fa;">Sign in to your learning platform</p>
+            </div>
+
+            <form class="login-form" id="loginForm" method="post" novalidate>
+
+                <div class="form-group">
+                    <div class="input-wrapper" style="position:relative; margin-bottom: 25px;">
+                        <input type="email" id="email" name="email" required autocomplete="email" placeholder=" " style="
+                        width:100%;
+                        padding: 12px;
+                        border:2px solid #fff;
+                        border-radius:12px;
+                        outline:none;
+                        transition: 0.3s;
+                        background: rgba(255,255,255,0.2);
+                        color: #fff;
+                    "
+                               onfocus="this.style.boxShadow='0 0 8px #fff';"
+                               onblur="this.style.boxShadow='none';">
+                        <label for="email" style="
+                        position:absolute;
+                        top:50%;
+                        left:12px;
+                        transform:translateY(-50%);
+                        color:#fff;
+                        transition: 0.3s;
+                        pointer-events:none;
+                    ">Email Address</label>
+                    </div>
+                    <span class="error-message" id="emailError" style="color:#ffccbc; font-size:0.8em; display:block;"></span>
+                </div>
+
+                <div class="form-group">
+                    <div class="input-wrapper password-wrapper" style="position:relative; margin-bottom: 25px;">
+                        <input type="password" id="password" name="password" required autocomplete="current-password" placeholder=" " style="
+                        width:100%;
+                        padding: 12px;
+                        border:2px solid #fff;
+                        border-radius:12px;
+                        outline:none;
+                        transition: 0.3s;
+                        background: rgba(255,255,255,0.2);
+                        color: #fff;
+                    "
+                               onfocus="this.style.boxShadow='0 0 8px #fff';"
+                               onblur="this.style.boxShadow='none';">
+                        <label for="password" style="
+                        position:absolute;
+                        top:50%;
+                        left:12px;
+                        transform:translateY(-50%);
+                        color:#fff;
+                        transition: 0.3s;
+                        pointer-events:none;
+                    ">Password</label>
+                        <button type="button" class="password-toggle" id="passwordToggle" aria-label="Toggle password visibility" style="
+                        position:absolute; right:12px; top:50%; transform:translateY(-50%);
+                        border:none; background:none; cursor:pointer; color:#fff; padding: 0;">
+                            <span class="eye-icon"></span>
+                        </button>
+                    </div>
+                    <span class="error-message" id="passwordError" style="color:#ffccbc; font-size:0.8em; display:block;"></span>
+                </div>
+
+                <div class="form-options" style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 25px;">
+                    <label class="remember-wrapper" style="cursor:pointer; color:#fff; font-weight:bold; display:flex; align-items:center;">
+                        <input type="checkbox" id="remember" name="_remember_me" style="margin-right: 8px; width: 16px; height: 16px;">
+                        <span>Remember me</span>
+                    </label>
+
+                    <a href="{{ path('app_reset_password') }}" style="color: #fff; font-weight:bold; text-decoration:none; transition:0.3s;"
+                       onmouseover="this.style.opacity=0.8;" onmouseout="this.style.opacity=1;">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="login-btn btn" style="
+                width: 100%;
+                padding: 14px;
+                background: #fff;
+                color: #f48fb1;
+                border:none;
+                border-radius:12px;
+                font-weight:bold;
+                cursor:pointer;
+                transition: 0.3s;
+            "
+                        onmouseover="this.style.background='#f48fb1'; this.style.color='#fff';"
+                        onmouseout="this.style.background='#fff'; this.style.color='#f48fb1';">
+                    <span class="btn-text">Sign In</span>
+                </button>
+            </form>
+
+            <div class="divider" style="text-align:center; margin: 25px 0; color:#e0f7fa; position: relative;">
+                <span style="background: linear-gradient(135deg, #f48fb1, #4fc3f7); padding: 0 10px; z-index: 2; position: relative;">or continue with</span>
+            </div>
+
+            <div class="social-login" style="display:flex; justify-content:space-between;">
+                <button class="social-btn google-btn" style="
+                flex:1; margin-right:5px; padding:12px; border-radius:12px; border:none;
+                background-color:#f48fb1; color:#fff; cursor:pointer; transition:0.3s;"
+                        onmouseover="this.style.opacity=0.8;" onmouseout="this.style.opacity=1;">Google</button>
+
+                <button class="social-btn github-btn" style="
+                flex:1; margin-left:5px; padding:12px; border-radius:12px; border:none;
+                background-color:#4fc3f7; color:#fff; cursor:pointer; transition:0.3s;"
+                        onmouseover="this.style.opacity=0.8;" onmouseout="this.style.opacity=1;">GitHub</button>
+            </div>
+
+            <div class="signup-link" style="text-align:center; margin-top:25px;">
+                <p style="color:#fff;">Don't have an account?
+                    <a href="{{ path('app_register') }}" style="color:#fff; font-weight:bold; text-decoration:none;"
+                       onmouseover="this.style.opacity=0.8;" onmouseout="this.style.opacity=1;">Sign up</a>
+                </p>
+            </div>
+
+            <div class="success-message" id="successMessage" style="text-align:center; margin-top:20px; color:#e0f7fa; display:none;">
+                <div class="success-icon" style="font-size:2em;">✓</div>
+                <h3>Login Successful!</h3>
+                <p>Redirecting to your dashboard...</p>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. Gestion de l'affichage/masquage du mot de passe
+            const passwordInput = document.getElementById('password');
+            const passwordToggle = document.getElementById('passwordToggle');
+            const eyeIcon = passwordToggle.querySelector('.eye-icon');
+
+            if (passwordToggle && passwordInput && eyeIcon) {
+                passwordToggle.addEventListener('click', function() {
+                    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordInput.setAttribute('type', type);
+
+                    // Changer l'icône
+                    eyeIcon.classList.toggle('hidden');
+                });
+            }
+
+            // 2. Assure que les labels flottants fonctionnent correctement avec le sélecteur CSS
+            document.getElementById('email').placeholder = ' ';
+            document.getElementById('password').placeholder = ' ';
+        });
+    </script>
+{% endblock %}
